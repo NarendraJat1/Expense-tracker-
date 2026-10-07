@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account · Personal Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="css/auth.css" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-shell">
+        <!-- Hero panel -->
+        <section class="auth-hero">
+            <div class="auth-hero-lines" aria-hidden="true"></div>
+
+            <div class="auth-hero-top">
+                <div class="auth-brand">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" stroke="#f3ead0" stroke-width="1.6"/>
+                        <path d="M3 10h18" stroke="#f3ead0" stroke-width="1.6"/>
+                        <circle cx="16.5" cy="14.3" r="1.4" fill="#c9a227"/>
+                    </svg>
+                    <span>Personal Expense Tracker</span>
+                </div>
+            </div>
+
+            <div class="auth-hero-body">
+                <h1>Start with<br>your first rupee.</h1>
+                <p>Takes under a minute to set up. No spreadsheets, no card linking — just you and your numbers.</p>
+
+                <div class="ledger-chart" aria-hidden="true">
+                    <div class="ledger-bar" style="--h: 30%"></div>
+                    <div class="ledger-bar" style="--h: 45%"></div>
+                    <div class="ledger-bar" style="--h: 65%"></div>
+                    <div class="ledger-bar" style="--h: 52%"></div>
+                    <div class="ledger-bar" style="--h: 78%"></div>
+                    <div class="ledger-bar" style="--h: 60%"></div>
+                </div>
+            </div>
+
+            <div class="auth-hero-foot">
+                <span>Income</span>
+                <span>Expenses</span>
+                <span>Budgets</span>
+                <span>Reports</span>
+            </div>
+        </section>
+
+        <!-- Form panel -->
+        <section class="auth-form-panel">
+            <div class="auth-form-wrap">
+                <h2>Create your account</h2>
+                <p class="auth-subtext">Free, and your data stays yours.</p>
+
+                <ul class="auth-benefits">
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#16342a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Track income and expenses by category
+                    </li>
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#16342a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Set monthly budgets with over-spend alerts
+                    </li>
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#16342a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        See it all on one visual dashboard
+                    </li>
+                </ul>
+
+                <form id="register-form" novalidate>
+                    <label class="field-label" for="name">Full name</label>
+                    <input type="text" class="field-input" id="name" placeholder="Your name" required>
+
+                    <label class="field-label" for="email">Email address</label>
+                    <input type="email" class="field-input" id="email" placeholder="you@example.com" required>
+
+                    <label class="field-label" for="password">Password</label>
+                    <input type="password" class="field-input" id="password" placeholder="Create a password" required>
+
+                    <ul class="pw-checklist" id="pw-checklist">
+                        <li data-rule="length">At least 8 characters</li>
+                        <li data-rule="upper">One uppercase letter</li>
+                        <li data-rule="lower">One lowercase letter</li>
+                        <li data-rule="digit">One number</li>
+                        <li data-rule="special">One special character (!@#$...)</li>
+                    </ul>
+
+                    <div id="error-box" class="field-error d-none"></div>
+                    <div id="success-box" class="field-success d-none"></div>
+
+                    <button type="submit" class="auth-btn">Create Account</button>
+                </form>
+
+                <p class="auth-switch">Already have an account? <a href="/index.html">Log in</a></p>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        const PW_RULES = {
+            length: (pw) => pw.length >= 8,
+            upper: (pw) => /[A-Z]/.test(pw),
+            lower: (pw) => /[a-z]/.test(pw),
+            digit: (pw) => /\d/.test(pw),
+            special: (pw) => /[@$!%*?&#^()_\-+=\[\]{}|;:,.<>/~`]/.test(pw),
+        };
+
+        const passwordInput = document.getElementById("password");
+        const checklistItems = document.querySelectorAll("#pw-checklist li");
+
+        function passwordIsValid(pw) {
+            return Object.values(PW_RULES).every((check) => check(pw));
+        }
+
+        passwordInput.addEventListener("input", () => {
+            const pw = passwordInput.value;
+            checklistItems.forEach((li) => {
+                const rule = li.dataset.rule;
+                li.classList.toggle("met", PW_RULES[rule](pw));
+            });
+        });
+
+        document.getElementById("register-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const errorBox = document.getElementById("error-box");
+            const successBox = document.getElementById("success-box");
+            errorBox.classList.add("d-none");
+            successBox.classList.add("d-none");
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = passwordInput.value;
+
+            if (!passwordIsValid(password)) {
+                errorBox.textContent = "Please meet all password requirements below.";
+                errorBox.classList.remove("d-none");
+                return;
+            }
+
+            try {
+                await Api.post("/auth/register", { name, email, password });
+                successBox.textContent = "Account created! Redirecting to login...";
+                successBox.classList.remove("d-none");
+                setTimeout(() => window.location.href = "/index.html", 1200);
+            } catch (err) {
+                errorBox.textContent = err.message;
+                errorBox.classList.remove("d-none");
+            }
+        });
+    </script>
+</body>
+</html>

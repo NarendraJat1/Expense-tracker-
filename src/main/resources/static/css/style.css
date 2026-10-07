@@ -1,0 +1,118 @@
+:root {
+    --primary: #2f6f4e;
+    --primary-dark: #23583d;
+    --danger: #c0392b;
+    --bg: #f4f7f6;
+    --card-bg: #ffffff;
+    --text-muted: #6b7280;
+}
+
+body {
+    background-color: var(--bg);
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    color: #1f2933;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.bg-brand {
+    background-color: var(--primary) !important;
+}
+
+.btn-brand {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.btn-brand:hover {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: #fff;
+}
+
+.auth-card {
+    max-width: 420px;
+    margin: 8vh auto;
+    padding: 2.5rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.summary-card {
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.summary-card.income { background: linear-gradient(135deg, #2f6f4e, #4c9a6e); }
+.summary-card.expense { background: linear-gradient(135deg, #c0392b, #e07a5f); }
+.summary-card.balance { background: linear-gradient(135deg, #2b579a, #4d7ec9); }
+
+.summary-card .label {
+    font-size: 0.85rem;
+    opacity: 0.85;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.summary-card .value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-top: 0.25rem;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.table thead th {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom-width: 1px;
+}
+
+.budget-progress-track {
+    height: 8px;
+    border-radius: 6px;
+    background: #e5e7eb;
+    overflow: hidden;
+}
+
+.budget-progress-fill {
+    height: 100%;
+    background: var(--primary);
+}
+
+.budget-progress-fill.over {
+    background: var(--danger);
+}
+
+.sidebar .nav-link {
+    color: #374151;
+    border-radius: 8px;
+    margin-bottom: 4px;
+}
+
+.sidebar .nav-link.active,
+.sidebar .nav-link:hover {
+    background-color: rgba(47, 111, 78, 0.1);
+    color: var(--primary-dark);
+}
+
+.alert-floating {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1055;
+    min-width: 280px;
+}

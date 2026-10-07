@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expenses · Personal Expense Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+    <div id="app-shell"></div>
+
+    <!-- Add / Edit Expense Modal -->
+    <div class="modal fade" id="expenseModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="expense-form">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="expenseModalTitle">Add Expense</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="expense-id">
+                        <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" id="expense-category" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Amount (₹)</label>
+                            <input type="number" step="0.01" min="0.01" class="form-control" id="expense-amount" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" id="expense-date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description (optional)</label>
+                            <input type="text" class="form-control" id="expense-description">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-brand">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/layout.js"></script>
+    <script>
+        let expenseModal, allExpenses = [], allCategories = [];
+
+        async function loadCategories() {
+            allCategories = await Api.get("/categories");
+            const select = document.getElementById("expense-category");
+            select.innerHTML = allCategories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+        }
+
+        async function loadExpenses() {
+            allExpenses = await Api.get("/expenses");
+            const body = document.getElementById("expense-table-body");
+
+            if (allExpenses.length === 0) {
+                body.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">No expenses recorded yet. Click "Add Expense" to get started.</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = allExpenses.map(x => `
+                <tr>
+                    <td><span class="badge text-bg-light border">${x.categoryName}</span></td>
+                    <td class="text-end">${formatCurrency(x.amount)}</td>
+                    <td>${x.date}</td>
+                    <td>${x.description || "-"}</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="editExpense(${x.id})"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteExpense(${x.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openAddExpense() {
+            document.getElementById("expense-form").reset();
+            document.getElementById("expense-id").value = "";
+            document.getElementById("expenseModalTitle").textContent = "Add Expense";
+            expenseModal.show();
+        }
+
+        function editExpense(id) {
+            const record = allExpenses.find(x => x.id === id);
+            if (!record) return;
+            document.getElementById("expense-id").value = record.id;
+            document.getElementById("expense-category").value = record.categoryId;
+            document.getElementById("expense-amount").value = record.amount;
+            document.getElementById("expense-date").value = record.date;
+            document.getElementById("expense-description").value = record.description || "";
+            document.getElementById("expenseModalTitle").textContent = "Edit Expense";
+            expenseModal.show();
+        }
+
+        async function deleteExpense(id) {
+            if (!confirm("Delete this expense record?")) return;
+            try {
+                await Api.del(`/expenses/${id}`);
+                showToast("Expense deleted");
+                await loadExpenses();
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            await renderLayout("expense");
+            expenseModal = new bootstrap.Modal(document.getElementById("expenseModal"));
+
+            document.getElementById("page-content").innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0">Expenses</h4>
+                    <button class="btn btn-brand" onclick="openAddExpense()"><i class="bi bi-plus-lg"></i> Add Expense</button>
+                </div>
+                <div class="card p-3">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr><th>Category</th><th class="text-end">Amount</th><th>Date</th><th>Description</th><th></th></tr>
+                        </thead>
+                        <tbody id="expense-table-body"></tbody>
+                    </table>
+                </div>
+            `;
+
+            await loadCategories();
+            await loadExpenses();
+
+            document.getElementById("expense-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const id = document.getElementById("expense-id").value;
+                const payload = {
+                    categoryId: parseInt(document.getElementById("expense-category").value),
+                    amount: parseFloat(document.getElementById("expense-amount").value),
+                    date: document.getElementById("expense-date").value,
+                    description: document.getElementById("expense-description").value.trim(),
+                };
+
+                try {
+                    if (id) {
+                        await Api.put(`/expenses/${id}`, payload);
+                        showToast("Expense updated");
+                    } else {
+                        await Api.post("/expenses", payload);
+                        showToast("Expense added");
+                    }
+                    expenseModal.hide();
+                    await loadExpenses();
+                } catch (err) {
+                    showToast(err.message, "error");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

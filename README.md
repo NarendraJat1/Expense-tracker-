@@ -106,14 +106,8 @@ letter, one lowercase letter, one number, and one special character — enforced
 
 All endpoints except register/login require an authenticated session (a browser cookie set on login).
 
-## 6. Notes for the Synopsis / Viva
 
-- **Architecture:** 3-tier — HTML/JS frontend (presentation), Spring Boot REST API (business logic), MySQL (data).
-- **Security:** Passwords are never stored in plain text (BCrypt hashing). Each user can only see/edit their own records — enforced in the service layer by checking the record's `user_id` against the logged-in user's ID.
-- **Database:** See the ER diagram in the synopsis document (Chapter 2) — tables map directly to the `User`, `Category`, `Income`, `Expense`, and `Budget` entities here.
-- **Possible future enhancements** (mentioned in the synopsis's Chapter 2 solution domain): OCR-based receipt scanning, AI-based spend prediction, mobile app, cloud sync.
-
-## 7. Troubleshooting
+## 6. Troubleshooting
 
 - **"Communications link failure" / can't connect to MySQL** — make sure MySQL is running and the port (default 3306) and credentials in `application.properties` are correct.
 - **Port 8080 already in use** — change `server.port` in `application.properties`.
